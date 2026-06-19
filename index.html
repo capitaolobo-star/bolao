@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolão da Copa 2026 – Paulo Lobo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:#071a07;color:#fff;min-height:100vh;}
+
+.banner-encerrado{display:none;position:sticky;top:0;z-index:800;background:linear-gradient(90deg,#8b0000,#cc0000,#8b0000);text-align:center;padding:14px;border-bottom:3px solid #ff4444;animation:pisca 1.2s infinite;}
+.banner-encerrado.show{display:block;}
+@keyframes pisca{0%,100%{opacity:1}50%{opacity:.55}}
+.banner-enc-txt{font-size:1.05rem;font-weight:900;color:#fff;letter-spacing:2px;text-transform:uppercase;}
+.banner-enc-sub{font-size:0.75rem;color:rgba(255,255,255,0.7);margin-top:3px;}
+
+.capa{position:relative;width:100%;background:#071a07;}
+.capa img{width:100%;display:block;height:auto;max-height:320px;object-fit:contain;}
+.capa-idealizador{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.72);border:1.5px solid rgba(255,223,0,0.5);border-radius:30px;padding:6px 18px;display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.ci-label{font-size:0.6rem;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1px;display:block;}
+.ci-nome{font-size:0.95rem;font-weight:900;color:#FFDF00;display:block;}
+
+.confronto{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 16px 10px;background:#0d2e0d;border-bottom:2px solid rgba(255,223,0,0.2);}
+.time-bloco{text-align:center;min-width:90px;}
+.time-emoji{font-size:2.2rem;display:block;margin-bottom:4px;}
+.time-sigla{font-size:0.75rem;color:rgba(255,255,255,0.4);letter-spacing:2px;display:block;}
+.time-nome-full{font-size:1rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#fff;display:block;margin-top:2px;}
+.time-nome-full.livre{font-size:0.78rem;color:rgba(255,223,0,0.7);}
+.vs{font-size:1.5rem;font-weight:900;color:#FFDF00;padding:0 6px;}
+
+.stats-bar{display:flex;justify-content:space-around;background:#0a260a;padding:12px 8px;border-bottom:1px solid rgba(255,255,255,0.07);flex-wrap:wrap;gap:8px;}
+.stat-item{text-align:center;min-width:70px;}
+.stat-item .sv{font-size:1.05rem;font-weight:900;color:#FFDF00;}
+.stat-item .sl{font-size:0.62rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;}
+
+.info-bar{background:rgba(255,223,0,0.06);border:1px solid rgba(255,223,0,0.15);margin:12px 14px;border-radius:10px;padding:10px 14px;display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;}
+.ib-item{font-size:0.76rem;color:rgba(255,255,255,0.55);line-height:1.6;flex:1;min-width:140px;}
+.ib-item strong{color:#FFDF00;}
+
+.form-box{background:#0f3d0f;margin:0 14px 14px;border-radius:14px;padding:18px 16px;border:1px solid rgba(255,223,0,0.2);}
+.form-box h3{font-size:0.88rem;color:#FFDF00;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:800;}
+
+.btn-nome{width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.15);border-radius:10px;padding:13px 14px;color:rgba(255,255,255,0.35);font-size:1rem;text-align:left;cursor:pointer;transition:border-color 0.2s,background 0.2s;display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.btn-nome:hover{border-color:#FFDF00;background:rgba(255,223,0,0.06);}
+.btn-nome.preenchido{color:#fff;border-color:rgba(255,223,0,0.5);background:rgba(255,223,0,0.06);}
+.btn-nome .nome-texto{flex:1;}
+.btn-nome .hint-clicar{font-size:0.68rem;color:rgba(255,223,0,0.55);flex-shrink:0;border:1px solid rgba(255,223,0,0.25);border-radius:10px;padding:2px 7px;}
+
+.placar-display-box{display:none;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,0.2);border-radius:12px;padding:14px 10px;margin-bottom:14px;border:1px solid rgba(255,255,255,0.07);flex-wrap:wrap;}
+.pd-side{text-align:center;flex:1;min-width:80px;}
+.pd-emoji{font-size:1.6rem;display:block;margin-bottom:3px;}
+.pd-nome{font-size:0.68rem;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;}
+.pd-gol{font-size:2rem;font-weight:900;color:#FFDF00;background:rgba(255,223,0,0.08);border:2px solid rgba(255,223,0,0.35);border-radius:10px;width:58px;height:58px;display:flex;align-items:center;justify-content:center;margin:0 auto;}
+.pd-x{font-size:1.3rem;font-weight:900;color:rgba(255,255,255,0.2);}
+
+.btn-enviar{width:100%;background:linear-gradient(135deg,#f5a623,#FFDF00,#f5a623);color:#0b3d0b;border:none;border-radius:40px;padding:15px;font-size:1rem;font-weight:900;cursor:pointer;text-transform:uppercase;letter-spacing:1px;box-shadow:0 6px 20px rgba(255,223,0,0.3);transition:all 0.3s;}
+.btn-enviar:hover{transform:translateY(-2px);}
+
+/* ── LISTA PÚBLICA DE APOSTADORES ── */
+.lista-publica-section{margin:0 14px 20px;}
+.lista-publica-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.lista-publica-titulo{
+  font-size:0.82rem;text-transform:uppercase;letter-spacing:1.5px;
+  color:#FFDF00;font-weight:800;display:flex;align-items:center;gap:8px;
+}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:#00ff88;display:inline-block;animation:pulseDot 2s infinite;}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.lista-publica-count{font-size:0.72rem;color:rgba(255,255,255,0.35);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:3px 10px;}
+
+.apostador-card{
+  background:#0f3d0f;
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;padding:12px 14px;
+  margin-bottom:8px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  animation:fadeIn 0.3s ease;
+  transition:border-color 0.2s;
+}
+.apostador-card:hover{border-color:rgba(255,223,0,0.25);}
+.apostador-card.meu{
+  border-color:rgba(255,223,0,0.5)!important;
+  background:linear-gradient(135deg,#0f3d0f,#1a5c1a);
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+.ac-num{
+  font-size:0.7rem;font-weight:900;
+  color:rgba(255,255,255,0.25);
+  min-width:24px;text-align:center;flex-shrink:0;
+}
+.ac-num.top{color:#FFDF00;}
+.ac-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(255,223,0,0.2),rgba(255,223,0,0.05));
+  border:1.5px solid rgba(255,223,0,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;font-weight:900;color:#FFDF00;
+  text-transform:uppercase;
+}
+.ac-info{flex:1;min-width:80px;}
+.ac-nome{font-size:0.9rem;font-weight:700;color:#fff;display:block;}
+.ac-placar{font-size:0.72rem;color:rgba(255,255,255,0.45);margin-top:2px;display:block;}
+.ac-eu-tag{font-size:0.6rem;background:rgba(255,223,0,0.15);border:1px solid rgba(255,223,0,0.4);color:#FFDF00;border-radius:10px;padding:1px 7px;font-weight:800;flex-shrink:0;}
+.ac-status{font-size:0.65rem;border-radius:14px;padding:3px 8px;font-weight:800;white-space:nowrap;flex-shrink:0;}
+.ac-status.pago{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:#00ff88;}
+.ac-status.pendente{background:rgba(255,150,50,0.1);border:1px solid rgba(255,150,50,0.3);color:#ffaa55;}
+.esgotado-tag{font-size:0.6rem;background:rgba(220,50,50,0.12);border:1px solid rgba(220,50,50,0.35);color:#ff8888;border-radius:12px;padding:2px 7px;font-weight:800;flex-shrink:0;}
+
+/* AVISO PAGO especial */
+.aviso-pago-banner{display:none;margin:0 14px 14px;background:linear-gradient(135deg,rgba(0,180,80,0.18),rgba(0,255,136,0.08));border:1.5px solid rgba(0,255,136,0.45);border-radius:12px;padding:14px 16px;text-align:center;animation:fadeIn 0.4s ease;}
+.aviso-pago-banner.show{display:block;}
+.apb-icon{font-size:2rem;display:block;margin-bottom:6px;}
+.apb-txt{font-size:0.9rem;font-weight:800;color:#00ff88;}
+.apb-sub{font-size:0.75rem;color:rgba(255,255,255,0.5);margin-top:4px;}
+
+.lista-vazia{text-align:center;padding:26px;color:rgba(255,255,255,0.22);font-size:0.88rem;}
+
+.pix-section{margin:20px 14px;background:#0f3d0f;border-radius:14px;padding:20px 16px;border:1px solid rgba(255,223,0,0.2);text-align:center;}
+.pix-section h3{font-size:0.85rem;color:#FFDF00;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;font-weight:800;}
+.pix-aviso{background:rgba(255,223,0,0.07);border:1px solid rgba(255,223,0,0.2);border-radius:10px;padding:12px;margin-bottom:14px;font-size:0.83rem;color:rgba(255,255,255,0.65);line-height:1.6;}
+.pix-aviso strong{color:#FFDF00;}
+.pix-chave{background:rgba(0,0,0,0.25);border:1.5px dashed rgba(255,223,0,0.4);border-radius:10px;padding:14px;margin-bottom:14px;}
+.pc-label{font-size:0.63rem;color:rgba(255,255,255,0.38);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.pc-val{font-size:1.2rem;font-weight:900;color:#FFDF00;}
+.pc-name{font-size:0.78rem;color:rgba(255,255,255,0.45);margin-top:4px;}
+.btn-copiar{background:linear-gradient(135deg,#f5a623,#FFDF00);color:#0b3d0b;border:none;border-radius:30px;padding:12px 28px;font-weight:900;font-size:0.9rem;cursor:pointer;transition:all 0.3s;letter-spacing:0.5px;}
+.btn-copiar:hover{transform:translateY(-2px);}
+.copiado{color:#00ff88;font-size:0.8rem;margin-top:8px;display:none;font-weight:700;}
+
+.admin-toggle{display:block;margin:14px auto;background:none;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.28);border-radius:8px;padding:9px 20px;font-size:0.72rem;cursor:pointer;transition:all 0.2s;width:calc(100% - 28px);}
+.admin-toggle:hover{border-color:rgba(255,223,0,0.3);color:rgba(255,223,0,0.5);}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.93);z-index:1000;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;}
+.modal-overlay.open{display:flex;}
+
+.modal-bastidores{background:#0d2e0d;border-radius:18px;padding:24px 18px;border:2px solid rgba(255,223,0,0.35);width:100%;max-width:480px;animation:fadeIn 0.25s ease;margin:auto;}
+.mb-header{text-align:center;margin-bottom:18px;}
+.mb-icon{font-size:2rem;display:block;margin-bottom:6px;}
+.mb-header h3{font-size:1.05rem;font-weight:900;color:#FFDF00;letter-spacing:1px;}
+.mb-header p{font-size:0.78rem;color:rgba(255,255,255,0.42);margin-top:4px;line-height:1.5;}
+.mb-field{margin-bottom:14px;}
+.mb-field label{display:block;font-size:0.68rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.mb-input{width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.15);border-radius:10px;padding:13px 14px;color:#fff;font-size:1rem;outline:none;transition:border-color 0.2s;}
+.mb-input:focus{border-color:#FFDF00;}
+.mb-input::placeholder{color:rgba(255,255,255,0.25);}
+.mb-select-wrap{position:relative;}
+.mb-select{width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,223,0,0.35);border-radius:10px;padding:13px 14px;color:#fff;font-size:1rem;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;}
+.mb-select:focus{border-color:#FFDF00;}
+.mb-select option{background:#0d2e0d;color:#fff;}
+.mb-select-arrow{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:rgba(255,223,0,0.6);pointer-events:none;font-size:1rem;}
+.mb-divider{border:none;border-top:1px solid rgba(255,255,255,0.08);margin:16px 0;}
+.mb-placar-titulo{font-size:0.72rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;text-align:center;}
+.mb-placar-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.mb-placar-side{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:110px;}
+.mb-team-emoji{font-size:1.7rem;}
+.mb-team-name{font-size:0.68rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.5px;font-weight:700;text-align:center;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mb-placar-ctrl{display:flex;align-items:center;gap:8px;}
+.mb-score-val{min-width:54px;height:54px;background:rgba(255,223,0,0.08);border:2px solid rgba(255,223,0,0.45);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#FFDF00;}
+.mb-vs{font-size:1.4rem;font-weight:900;color:rgba(255,255,255,0.2);margin-top:28px;}
+.btn-pm{background:rgba(255,223,0,0.1);border:1.5px solid rgba(255,223,0,0.3);color:#FFDF00;font-size:1.4rem;font-weight:900;border-radius:8px;width:38px;height:38px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0;user-select:none;}
+.btn-pm:active{background:rgba(255,223,0,0.25);transform:scale(0.92);}
+.mb-aviso-esg{display:none;background:rgba(220,50,50,0.15);border:1.5px solid rgba(220,50,50,0.5);border-radius:8px;padding:9px 14px;font-size:0.8rem;color:#ff8888;font-weight:700;margin-bottom:12px;text-align:center;}
+.mb-info-limite{background:rgba(255,223,0,0.05);border:1px solid rgba(255,223,0,0.15);border-radius:8px;padding:8px 12px;font-size:0.74rem;color:rgba(255,255,255,0.45);margin-bottom:12px;text-align:center;line-height:1.5;}
+.mb-info-limite strong{color:rgba(255,223,0,0.75);}
+.mb-preview-box{background:rgba(255,223,0,0.06);border:1px solid rgba(255,223,0,0.25);border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+.mb-preview-label{font-size:0.63rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.mb-preview-content{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.mb-preview-nome{font-size:1rem;font-weight:800;color:#FFDF00;}
+.mb-preview-placar{font-size:0.85rem;font-weight:700;background:rgba(255,223,0,0.1);border:1px solid rgba(255,223,0,0.3);border-radius:14px;padding:3px 10px;color:#fff;}
+.mb-btns{display:flex;gap:10px;margin-top:14px;}
+.mb-btn-confirmar{flex:2;background:linear-gradient(135deg,#f5a623,#FFDF00);color:#0b3d0b;border:none;border-radius:30px;padding:14px;font-size:0.95rem;font-weight:900;cursor:pointer;transition:all 0.2s;}
+.mb-btn-confirmar:hover{opacity:.88;}
+.mb-btn-cancelar{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.45);border-radius:30px;padding:14px;font-size:0.88rem;cursor:pointer;}
+
+.modal-box{background:#0f3d0f;border-radius:16px;padding:26px 22px;border:1px solid rgba(255,223,0,0.3);width:100%;max-width:340px;text-align:center;margin:auto;}
+.modal-box h3{font-size:1.05rem;color:#FFDF00;margin-bottom:8px;font-weight:900;}
+.modal-box p{font-size:0.78rem;color:rgba(255,255,255,0.4);margin-bottom:16px;}
+.modal-input{width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.15);border-radius:10px;padding:13px 14px;color:#fff;font-size:1.1rem;outline:none;margin-bottom:6px;text-align:center;letter-spacing:5px;}
+.modal-input:focus{border-color:#FFDF00;}
+.modal-erro{color:#ff8888;font-size:0.78rem;display:none;margin-bottom:10px;font-weight:700;}
+.modal-btns{display:flex;gap:10px;margin-top:14px;}
+.btn-modal-ok{flex:1;background:linear-gradient(135deg,#f5a623,#FFDF00);color:#0b3d0b;border:none;border-radius:10px;padding:13px;font-weight:900;font-size:0.9rem;cursor:pointer;}
+.btn-modal-cancel{flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.45);border-radius:10px;padding:13px;font-size:0.9rem;cursor:pointer;}
+
+.admin-panel{display:none;margin:0 14px 14px;background:rgba(255,50,50,0.03);border:1px solid rgba(255,100,100,0.12);border-radius:12px;padding:18px 16px;}
+.admin-panel.open{display:block;}
+.admin-section-title{font-size:0.75rem;color:#FFDF00;text-transform:uppercase;letter-spacing:1px;font-weight:800;margin-bottom:12px;}
+.btn-encerrar-wrap{margin-bottom:16px;}
+.btn-encerrar{width:100%;padding:16px;border-radius:10px;font-size:1rem;font-weight:900;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all 0.3s;border:2px solid;}
+.btn-encerrar.aberto{background:linear-gradient(135deg,#8b0000,#cc0000);border-color:rgba(255,100,100,0.5);color:#fff;box-shadow:0 4px 20px rgba(220,0,0,0.4);}
+.btn-encerrar.aberto:hover{transform:translateY(-2px);}
+.btn-encerrar.fechado{background:rgba(0,200,100,0.12);border-color:rgba(0,255,136,0.4);color:#00ff88;}
+.enc-status-txt{font-size:0.72rem;color:rgba(255,255,255,0.4);text-align:center;margin-top:6px;}
+.admin-divider{border:none;border-top:1px solid rgba(255,255,255,0.08);margin:16px 0;}
+
+.admin-palpite-row{background:rgba(255,255,255,0.04);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.07);}
+.admin-palpite-topo{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.apn-display{font-size:0.9rem;font-weight:800;color:#FFDF00;}
+.apn-full{font-size:0.68rem;color:rgba(255,255,255,0.32);margin-top:2px;}
+.app-placar{font-size:0.8rem;color:#fff;font-weight:700;flex-shrink:0;margin-top:2px;}
+.btn-toggle-pago{border:none;border-radius:16px;padding:5px 13px;font-size:0.7rem;font-weight:800;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.btn-toggle-pago.pago{background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.4);color:#00ff88;}
+.btn-toggle-pago.pendente{background:rgba(255,100,100,0.1);border:1px solid rgba(255,100,100,0.4);color:#ff8888;}
+.btn-aef-editar{background:rgba(255,223,0,0.08);border:1px solid rgba(255,223,0,0.25);color:rgba(255,223,0,0.7);border-radius:8px;padding:5px 11px;font-size:0.7rem;font-weight:700;cursor:pointer;}
+.admin-edit-form{display:none;border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;margin-top:6px;}
+.admin-edit-form.open{display:block;}
+.aef-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.aef-field{flex:1;min-width:100px;}
+.aef-field label{font-size:0.62rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:3px;}
+.aef-select,.aef-input{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:7px 10px;color:#fff;font-size:0.85rem;outline:none;width:100%;}
+.aef-select:focus,.aef-input:focus{border-color:#FFDF00;}
+.aef-select option{background:#0d2e0d;}
+.aef-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-aef-salvar{background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.3);color:#00ff88;border-radius:8px;padding:7px 14px;font-size:0.75rem;font-weight:700;cursor:pointer;}
+.btn-aef-remover{background:rgba(220,50,50,0.15);border:1px solid rgba(220,50,50,0.4);color:#ff8888;border-radius:8px;padding:7px 14px;font-size:0.75rem;font-weight:700;cursor:pointer;}
+.btn-aef-cancelar{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.35);border-radius:8px;padding:7px 12px;font-size:0.75rem;cursor:pointer;}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.admin-field label{font-size:0.65rem;color:rgba(255,255,255,0.38);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:4px;}
+.admin-input{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:9px 12px;color:#fff;font-size:0.85rem;outline:none;width:100%;}
+.admin-input:focus{border-color:#FFDF00;}
+.admin-grid-full{grid-column:1/-1;}
+.admin-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+.btn-salvar-cfg{background:linear-gradient(135deg,#f5a623,#FFDF00);color:#0b3d0b;border:none;border-radius:8px;padding:10px 20px;font-weight:800;font-size:0.82rem;cursor:pointer;}
+.btn-limpar{background:rgba(220,50,50,0.15);border:1px solid rgba(220,50,50,0.4);color:#ff8888;border-radius:8px;padding:10px 18px;font-size:0.78rem;font-weight:700;cursor:pointer;}
+.btn-fechar-admin{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.4);border-radius:8px;padding:10px 16px;font-size:0.78rem;cursor:pointer;}
+
+.popup-pix{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:900;align-items:center;justify-content:center;padding:20px;}
+.popup-pix.open{display:flex;}
+.popup-pix-box{background:#0f3d0f;border-radius:18px;padding:28px 22px;border:2px solid rgba(255,223,0,0.45);width:100%;max-width:340px;text-align:center;animation:fadeIn 0.3s ease;}
+.pp-icon{font-size:2.8rem;margin-bottom:10px;}
+.popup-pix-box h3{font-size:1.1rem;font-weight:900;color:#FFDF00;margin-bottom:10px;}
+.popup-pix-box p{font-size:0.83rem;color:rgba(255,255,255,0.65);line-height:1.6;margin-bottom:16px;}
+.pp-chave{background:rgba(0,0,0,0.3);border:1.5px dashed rgba(255,223,0,0.5);border-radius:10px;padding:14px;margin-bottom:14px;}
+.pp-copiado{color:#00ff88;font-size:0.78rem;margin-bottom:8px;display:none;font-weight:700;}
+.pp-btn-copiar{width:100%;background:linear-gradient(135deg,#f5a623,#FFDF00);color:#0b3d0b;border:none;border-radius:30px;padding:13px;font-weight:900;font-size:0.92rem;cursor:pointer;margin-bottom:10px;}
+.pp-btn-fechar{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.45);border-radius:30px;padding:11px;font-size:0.85rem;cursor:pointer;}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#173d17;border:1px solid rgba(255,223,0,0.3);border-radius:30px;padding:12px 26px;font-size:0.88rem;font-weight:700;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,0.55);transition:transform 0.35s,opacity 0.35s;opacity:0;z-index:9999;white-space:nowrap;max-width:90vw;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+footer{text-align:center;padding:22px 16px 30px;color:rgba(255,255,255,0.18);font-size:0.74rem;border-top:1px solid rgba(255,255,255,0.06);margin-top:10px;}
+footer .f-nome{display:block;margin-bottom:4px;color:rgba(255,223,0,0.32);font-size:0.8rem;font-weight:800;}
+
+@media(max-width:400px){
+  .mb-score-val{min-width:46px;height:46px;font-size:1.5rem;}
+  .btn-pm{width:34px;height:34px;font-size:1.2rem;}
+  .admin-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="banner-encerrado" id="banner-encerrado">
+  <div class="banner-enc-txt">🚫 APOSTAS ENCERRADAS 🚫</div>
+  <div class="banner-enc-sub" id="banner-enc-sub">Bolão encerrado pelo administrador</div>
+</div>
+
+<div class="capa">
+  <img src="bolao.jpeg" alt="Bolão da Copa 2026" onerror="this.style.display='none'">
+  <div class="capa-idealizador">
+    <span style="font-size:1.4rem">🦁</span>
+    <div><span class="ci-label">Idealizador</span><span class="ci-nome">Paulo Lobo</span></div>
+  </div>
+</div>
+
+<div class="confronto">
+  <div class="time-bloco">
+    <span class="time-emoji" id="cab-emoji1">⚽</span>
+    <span class="time-sigla" id="cab-sigla1">?</span>
+    <span class="time-nome-full livre" id="cab-nome1">Time 1</span>
+  </div>
+  <div class="vs">VS</div>
+  <div class="time-bloco">
+    <span class="time-emoji" id="cab-emoji2">⚽</span>
+    <span class="time-sigla" id="cab-sigla2">?</span>
+    <span class="time-nome-full livre" id="cab-nome2">Time 2</span>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="sv" id="stat-premio">R$ 0</div><div class="sl">🏆 Prêmio</div></div>
+  <div class="stat-item"><div class="sv" id="stat-part">0</div><div class="sl">👥 Apostas</div></div>
+  <div class="stat-item"><div class="sv" id="stat-arrec">R$ 0</div><div class="sl">💰 Arrecadado</div></div>
+  <div class="stat-item"><div class="sv" id="stat-valor">R$ 10</div><div class="sl">🎟️ Valor</div></div>
+</div>
+
+<div class="info-bar">
+  <div class="ib-item">⚠️ <strong>Limite:</strong> cada placar pode ser apostado no máximo <strong>2 vezes</strong></div>
+  <div class="ib-item">⏰ <strong>Encerramento:</strong> 15 min antes do jogo</div>
+</div>
+
+<!-- FORM -->
+<div class="form-box">
+  <h3>📝 Faça seu palpite</h3>
+  <button class="btn-nome" id="btn-abrir-bastidores" onclick="abrirBastidores()">
+    <span>✏️</span>
+    <span class="nome-texto" id="btn-nome-texto">Toque aqui para registrar seu palpite</span>
+    <span class="hint-clicar" id="hint-clicar">entrar</span>
+  </button>
+  <div class="placar-display-box" id="placar-display-box">
+    <div class="pd-side">
+      <span class="pd-emoji" id="pd-emoji1">⚽</span>
+      <span class="pd-nome" id="pd-nome1">Time 1</span>
+      <div class="pd-gol" id="pd-g1">–</div>
+    </div>
+    <div class="pd-x">×</div>
+    <div class="pd-side">
+      <span class="pd-emoji" id="pd-emoji2">⚽</span>
+      <span class="pd-nome" id="pd-nome2">Time 2</span>
+      <div class="pd-gol" id="pd-g2">–</div>
+    </div>
+  </div>
+  <button class="btn-enviar" id="btn-enviar-final" onclick="abreFechaPix()" style="opacity:.45;pointer-events:none">💳 VER PIX E CONFIRMAR</button>
+</div>
+
+<!-- AVISO PAGO -->
+<div class="aviso-pago-banner" id="aviso-pago-banner">
+  <span class="apb-icon">✅</span>
+  <div class="apb-txt">Pagamento confirmado!</div>
+  <div class="apb-sub">Paulo Lobo já confirmou seu PIX. Boa sorte! 🍀</div>
+</div>
+
+<!-- ── LISTA PÚBLICA DE APOSTADORES ── -->
+<div class="lista-publica-section" id="lista-publica-section" style="display:none">
+  <div class="lista-publica-header">
+    <div class="lista-publica-titulo">
+      🏆 Apostadores
+      <span class="pulse-dot" title="Ao vivo"></span>
+    </div>
+    <span class="lista-publica-count" id="lista-pub-count">0 apostas</span>
+  </div>
+  <div id="lista-publica-cards"></div>
+</div>
+
+<div class="lista-vazia" id="lista-vazia">Nenhum palpite ainda. Seja o primeiro! 🎯</div>
+
+<!-- PIX -->
+<div class="pix-section">
+  <h3>💳 Pague via PIX</h3>
+  <div class="pix-aviso">Após registrar, faça o pagamento via PIX.<br><strong>Envie o comprovante no PV de Paulo Lobo.</strong> ✅</div>
+  <div class="pix-chave">
+    <div class="pc-label">Chave PIX</div>
+    <div class="pc-val" id="pix-chave-val">91 99815-4326</div>
+    <div class="pc-name">Favorecido: <strong id="pix-fav-val">Paulo Lobo</strong></div>
+  </div>
+  <button class="btn-copiar" onclick="copiarPix('pix-chave-val','copiado-pix')">📋 Copiar Chave PIX</button>
+  <div class="copiado" id="copiado-pix">✅ Copiado!</div>
+</div>
+
+<button class="admin-toggle" onclick="abrirModalSenha()">⚙️ Área Admin</button>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="admin-panel">
+  <div class="btn-encerrar-wrap">
+    <div class="admin-section-title">🚨 Controle do Bolão</div>
+    <button class="btn-encerrar aberto" id="btn-encerrar" onclick="toggleEncerrar()">🔴 ENCERRAR APOSTAS AGORA</button>
+    <div class="enc-status-txt" id="enc-status-txt">Bolão aberto — apostas sendo aceitas</div>
+  </div>
+  <hr class="admin-divider">
+  <div class="admin-section-title">👥 Todos os Palpites</div>
+  <div id="admin-lista-pag"><div style="color:rgba(255,255,255,0.28);font-size:0.82rem">Sem palpites ainda.</div></div>
+  <hr class="admin-divider">
+  <div class="admin-section-title">⚙️ Configurações</div>
+  <div class="admin-grid">
+    <div class="admin-field"><label>Valor Aposta (R$)</label><input type="number" class="admin-input" id="cfg-val" placeholder="10"></div>
+    <div class="admin-field"><label>Prêmio (R$)</label><input type="number" class="admin-input" id="cfg-premio" placeholder="1250"></div>
+    <div class="admin-field"><label>Chave PIX</label><input type="text" class="admin-input" id="cfg-pix"></div>
+    <div class="admin-field"><label>Favorecido PIX</label><input type="text" class="admin-input" id="cfg-fav"></div>
+    <div class="admin-field admin-grid-full"><label>Horário do Jogo</label><input type="datetime-local" class="admin-input" id="cfg-horario-jogo"></div>
+  </div>
+  <div class="admin-btns">
+    <button class="btn-salvar-cfg" onclick="salvarConfig()">💾 Salvar</button>
+    <button class="btn-limpar" onclick="limparPalpites()">🗑️ Limpar Tudo</button>
+    <button class="btn-fechar-admin" onclick="fecharAdmin()">✕ Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL BASTIDORES -->
+<div class="modal-overlay" id="modal-bastidores">
+  <div class="modal-bastidores">
+    <div class="mb-header">
+      <span class="mb-icon">⚽</span>
+      <h3>SEU PALPITE</h3>
+      <p>Digite seu nome, escolha os dois times<br>e informe o placar que você acredita.</p>
+    </div>
+    <div class="mb-field">
+      <label>Seu nome completo</label>
+      <input type="text" class="mb-input" id="mb-input-nome" placeholder="Ex: Pedro Silva" autocomplete="off" oninput="atualizarPreview()">
+    </div>
+    <div class="mb-field">
+      <label>🇧🇷 Time 1</label>
+      <div class="mb-select-wrap">
+        <select class="mb-select" id="mb-select-t1" onchange="onChangeTime1()"><option value="">— Selecione o Time 1 —</option></select>
+        <span class="mb-select-arrow">▼</span>
+      </div>
+    </div>
+    <div class="mb-field">
+      <label>⚔️ Time 2 (adversário)</label>
+      <div class="mb-select-wrap">
+        <select class="mb-select" id="mb-select-t2" onchange="onChangeTime2()"><option value="">— Selecione o Time 2 —</option></select>
+        <span class="mb-select-arrow">▼</span>
+      </div>
+    </div>
+    <hr class="mb-divider">
+    <div class="mb-placar-titulo">📊 Qual será o placar?</div>
+    <div class="mb-placar-row">
+      <div class="mb-placar-side">
+        <span class="mb-team-emoji" id="mb-emoji1">⚽</span>
+        <span class="mb-team-name" id="mb-tnome1">TIME 1</span>
+        <div class="mb-placar-ctrl">
+          <button class="btn-pm" onclick="mbAjustar('mb-g1',-1)">−</button>
+          <div class="mb-score-val" id="mb-g1">1</div>
+          <button class="btn-pm" onclick="mbAjustar('mb-g1',1)">+</button>
+        </div>
+      </div>
+      <div class="mb-vs">×</div>
+      <div class="mb-placar-side">
+        <span class="mb-team-emoji" id="mb-emoji2">⚽</span>
+        <span class="mb-team-name" id="mb-tnome2">TIME 2</span>
+        <div class="mb-placar-ctrl">
+          <button class="btn-pm" onclick="mbAjustar('mb-g2',-1)">−</button>
+          <div class="mb-score-val" id="mb-g2">0</div>
+          <button class="btn-pm" onclick="mbAjustar('mb-g2',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="mb-info-limite">⚠️ <strong>Cada placar pode ser apostado no máximo 2 vezes.</strong></div>
+    <div class="mb-aviso-esg" id="mb-aviso-esg">🔴 Este placar já tem 2 apostas! Escolha outro placar.</div>
+    <div class="mb-preview-box" id="mb-preview-box" style="display:none">
+      <div class="mb-preview-label">Como vai aparecer na lista</div>
+      <div class="mb-preview-content">
+        <span class="mb-preview-nome" id="mb-preview-nome">–</span>
+        <span class="mb-preview-placar" id="mb-preview-placar">–</span>
+      </div>
+    </div>
+    <div class="mb-btns">
+      <button class="mb-btn-confirmar" onclick="confirmarBastidores()">✅ CONFIRMAR</button>
+      <button class="mb-btn-cancelar" onclick="fecharModal('modal-bastidores')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SENHA -->
+<div class="modal-overlay" id="modal-senha">
+  <div class="modal-box">
+    <h3>🔐 Área Restrita</h3>
+    <p>Acesso exclusivo — Paulo Lobo</p>
+    <input type="password" class="modal-input" id="input-senha" placeholder="••••••••" onkeydown="if(event.key==='Enter')confirmarSenha()">
+    <div class="modal-erro" id="modal-erro">❌ Senha incorreta.</div>
+    <div class="modal-btns">
+      <button class="btn-modal-ok" onclick="confirmarSenha()">Entrar</button>
+      <button class="btn-modal-cancel" onclick="fecharModal('modal-senha')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP PIX -->
+<div class="popup-pix" id="popup-pix">
+  <div class="popup-pix-box">
+    <div class="pp-icon">🎉</div>
+    <h3>Palpite registrado!</h3>
+    <p>Faça o PIX para garantir sua vaga e<br><strong style="color:#FFDF00">mande o comprovante no PV de Paulo Lobo.</strong></p>
+    <div class="pp-chave">
+      <div class="pc-label">Chave PIX</div>
+      <div class="pc-val" id="pp-pix-val">91 99815-4326</div>
+      <div class="pc-name">Favorecido: <strong id="pp-fav-val">Paulo Lobo</strong></div>
+    </div>
+    <div class="pp-copiado" id="pp-copiado">✅ Copiado!</div>
+    <button class="pp-btn-copiar" onclick="copiarPix('pp-pix-val','pp-copiado')">📋 Copiar Chave PIX</button>
+    <button class="pp-btn-fechar" onclick="fecharModal('popup-pix')">Fechar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <span class="f-nome">🦁 Bolão da Copa 2026 – Idealizador: Paulo Lobo</span>
+  Entretenimento entre amigos. Boa sorte! ⚽
+</footer>
+
+<script>
+const SENHA_ADMIN='iapl2468';
+const STORAGE_CFG='bolao_cfg_v5';
+const STORAGE_PAL='bolao_palpites_v5';
+const SESSION_ID='bolao_meu_id';
+
+const TIMES=[
+  {nome:'África do Sul',emoji:'🇿🇦',sigla:'RSA'},{nome:'Alemanha',emoji:'🇩🇪',sigla:'GER'},
+  {nome:'Argélia',emoji:'🇩🇿',sigla:'ALG'},{nome:'Arábia Saudita',emoji:'🇸🇦',sigla:'KSA'},
+  {nome:'Argentina',emoji:'🇦🇷',sigla:'ARG'},{nome:'Austrália',emoji:'🇦🇺',sigla:'AUS'},
+  {nome:'Áustria',emoji:'🇦🇹',sigla:'AUT'},{nome:'Bélgica',emoji:'🇧🇪',sigla:'BEL'},
+  {nome:'Bósnia e Herzegovina',emoji:'🇧🇦',sigla:'BIH'},{nome:'Brasil',emoji:'🇧🇷',sigla:'BRA'},
+  {nome:'Cabo Verde',emoji:'🇨🇻',sigla:'CPV'},{nome:'Canadá',emoji:'🇨🇦',sigla:'CAN'},
+  {nome:'Coreia do Sul',emoji:'🇰🇷',sigla:'KOR'},{nome:'Costa do Marfim',emoji:'🇨🇮',sigla:'CIV'},
+  {nome:'Croácia',emoji:'🇭🇷',sigla:'CRO'},{nome:'Curaçao',emoji:'🇨🇼',sigla:'CUW'},
+  {nome:'Egito',emoji:'🇪🇬',sigla:'EGY'},{nome:'Equador',emoji:'🇪🇨',sigla:'ECU'},
+  {nome:'Escócia',emoji:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',sigla:'SCO'},{nome:'Espanha',emoji:'🇪🇸',sigla:'ESP'},
+  {nome:'Estados Unidos',emoji:'🇺🇸',sigla:'USA'},{nome:'França',emoji:'🇫🇷',sigla:'FRA'},
+  {nome:'Gana',emoji:'🇬🇭',sigla:'GHA'},{nome:'Haiti',emoji:'🇭🇹',sigla:'HAI'},
+  {nome:'Holanda',emoji:'🇳🇱',sigla:'NED'},{nome:'Inglaterra',emoji:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sigla:'ENG'},
+  {nome:'Irã',emoji:'🇮🇷',sigla:'IRN'},{nome:'Iraque',emoji:'🇮🇶',sigla:'IRQ'},
+  {nome:'Itália',emoji:'🇮🇹',sigla:'ITA'},{nome:'Japão',emoji:'🇯🇵',sigla:'JPN'},
+  {nome:'Jordânia',emoji:'🇯🇴',sigla:'JOR'},{nome:'Marrocos',emoji:'🇲🇦',sigla:'MAR'},
+  {nome:'México',emoji:'🇲🇽',sigla:'MEX'},{nome:'Noruega',emoji:'🇳🇴',sigla:'NOR'},
+  {nome:'Nova Zelândia',emoji:'🇳🇿',sigla:'NZL'},{nome:'Panamá',emoji:'🇵🇦',sigla:'PAN'},
+  {nome:'Paraguai',emoji:'🇵🇾',sigla:'PAR'},{nome:'Portugal',emoji:'🇵🇹',sigla:'POR'},
+  {nome:'Qatar',emoji:'🇶🇦',sigla:'QAT'},{nome:'República Tcheca',emoji:'🇨🇿',sigla:'CZE'},
+  {nome:'Rep. Dem. do Congo',emoji:'🇨🇩',sigla:'COD'},{nome:'Senegal',emoji:'🇸🇳',sigla:'SEN'},
+  {nome:'Suécia',emoji:'🇸🇪',sigla:'SWE'},{nome:'Suíça',emoji:'🇨🇭',sigla:'SUI'},
+  {nome:'Tunísia',emoji:'🇹🇳',sigla:'TUN'},{nome:'Turquia',emoji:'🇹🇷',sigla:'TUR'},
+  {nome:'Uzbequistão',emoji:'🇺🇿',sigla:'UZB'},{nome:'Uruguai',emoji:'🇺🇾',sigla:'URU'}
+];
+function getTime(n){return TIMES.find(t=>t.nome===n)||{nome:n,emoji:'⚽',sigla:'???'};}
+
+let cfg={valor:10,pix:'91 99815-4326',fav:'Paulo Lobo',premio:1250,horarioJogo:'',encerrado:false};
+let palpites=[];
+let mbGol1=1,mbGol2=0;
+let palpiteEditandoId=null;
+let timerEnc=null,timerPoll=null;
+let meuPalpiteId=null;
+let _statusAnterior=null;
+
+function carregarMeuId(){const s=sessionStorage.getItem(SESSION_ID);if(s)meuPalpiteId=parseInt(s);}
+function salvarMeuId(id){meuPalpiteId=id;sessionStorage.setItem(SESSION_ID,String(id));}
+function limparMeuId(){meuPalpiteId=null;sessionStorage.removeItem(SESSION_ID);}
+
+function loadStorage(){
+  try{
+    const sc=localStorage.getItem(STORAGE_CFG);
+    const sp=localStorage.getItem(STORAGE_PAL);
+    if(sc)cfg={...cfg,...JSON.parse(sc)};
+    if(sp)palpites=JSON.parse(sp);
+  }catch(e){}
+}
+function save(){
+  localStorage.setItem(STORAGE_CFG,JSON.stringify(cfg));
+  localStorage.setItem(STORAGE_PAL,JSON.stringify(palpites));
+}
+function save_and_render(){save();renderPublico();atualizarStats();}
+
+function iniciarPoll(){
+  clearInterval(timerPoll);
+  timerPoll=setInterval(()=>{
+    try{
+      const sp=localStorage.getItem(STORAGE_PAL);
+      const sc=localStorage.getItem(STORAGE_CFG);
+      if(sp)palpites=JSON.parse(sp);
+      if(sc)cfg={...cfg,...JSON.parse(sc)};
+    }catch(e){}
+    renderPublico();atualizarStats();verificarEncerramento();
+  },5000);
+}
+
+function load(){
+  loadStorage();carregarMeuId();popularSelects();aplicarConfig();
+  renderPublico();verificarEncerramento();iniciarTimerEncerramento();iniciarPoll();
+  if(meuPalpiteId){const p=palpites.find(x=>x.id===meuPalpiteId);if(p)restaurarFormDisplay(p);}
+}
+
+function popularSelects(){
+  ['mb-select-t1','mb-select-t2'].forEach(id=>{
+    const sel=document.getElementById(id),opt=sel.options[0];
+    sel.innerHTML='';sel.appendChild(opt);
+    TIMES.forEach(t=>{const o=document.createElement('option');o.value=t.nome;o.textContent=t.emoji+' '+t.nome;sel.appendChild(o);});
+  });
+}
+
+function aplicarConfig(){
+  document.getElementById('pix-chave-val').textContent=cfg.pix;
+  document.getElementById('pix-fav-val').textContent=cfg.fav;
+  document.getElementById('pp-pix-val').textContent=cfg.pix;
+  document.getElementById('pp-fav-val').textContent=cfg.fav;
+  document.getElementById('cfg-val').value=cfg.valor;
+  document.getElementById('cfg-pix').value=cfg.pix;
+  document.getElementById('cfg-fav').value=cfg.fav;
+  document.getElementById('cfg-premio').value=cfg.premio;
+  if(cfg.horarioJogo)document.getElementById('cfg-horario-jogo').value=cfg.horarioJogo;
+  atualizarStats();
+}
+
+function salvarConfig(){
+  cfg.valor=parseFloat(document.getElementById('cfg-val').value)||10;
+  cfg.pix=document.getElementById('cfg-pix').value.trim()||cfg.pix;
+  cfg.fav=document.getElementById('cfg-fav').value.trim()||cfg.fav;
+  cfg.premio=parseFloat(document.getElementById('cfg-premio').value)||1250;
+  cfg.horarioJogo=document.getElementById('cfg-horario-jogo').value||'';
+  save();aplicarConfig();iniciarTimerEncerramento();toast('✅ Configurações salvas!');
+}
+
+function atualizarStats(){
+  const pagos=palpites.filter(p=>p.status==='Pago').length;
+  document.getElementById('stat-premio').textContent='R$ '+Number(cfg.premio).toLocaleString('pt-BR');
+  document.getElementById('stat-part').textContent=palpites.length;
+  document.getElementById('stat-arrec').textContent='R$ '+(pagos*cfg.valor).toLocaleString('pt-BR');
+  document.getElementById('stat-valor').textContent='R$ '+cfg.valor;
+}
+
+function verificarEncerramento(){
+  const banner=document.getElementById('banner-encerrado');
+  const btnEnc=document.getElementById('btn-encerrar');
+  const encTxt=document.getElementById('enc-status-txt');
+  let enc=cfg.encerrado;
+  if(cfg.horarioJogo&&!cfg.encerrado){
+    const lim=new Date(cfg.horarioJogo).getTime()-(15*60*1000);
+    if(Date.now()>=lim)enc=true;
+  }
+  if(enc){
+    banner.classList.add('show');
+    document.getElementById('banner-enc-sub').textContent=cfg.encerrado?'Encerrado pelo administrador':'Encerrado automaticamente — 15min antes do jogo';
+    if(btnEnc){btnEnc.textContent='✅ REABRIR APOSTAS';btnEnc.className='btn-encerrar fechado';encTxt.textContent='🔴 Bolão ENCERRADO';}
+    document.getElementById('btn-abrir-bastidores').style.opacity='0.4';
+    document.getElementById('btn-abrir-bastidores').style.pointerEvents='none';
+  }else{
+    banner.classList.remove('show');
+    if(btnEnc){btnEnc.textContent='🔴 ENCERRAR APOSTAS AGORA';btnEnc.className='btn-encerrar aberto';encTxt.textContent='✅ Bolão aberto — apostas sendo aceitas';}
+    document.getElementById('btn-abrir-bastidores').style.opacity='';
+    document.getElementById('btn-abrir-bastidores').style.pointerEvents='';
+  }
+  return enc;
+}
+function toggleEncerrar(){
+  if(cfg.encerrado){if(!confirm('Deseja REABRIR o bolão?'))return;cfg.encerrado=false;}
+  else{if(!confirm('Deseja ENCERRAR o bolão agora?'))return;cfg.encerrado=true;}
+  save();verificarEncerramento();toast(cfg.encerrado?'🔴 Bolão encerrado!':'✅ Bolão reaberto!');
+}
+function iniciarTimerEncerramento(){clearInterval(timerEnc);timerEnc=setInterval(verificarEncerramento,30000);}
+
+function abrirBastidores(){
+  if(verificarEncerramento()){toast('🚫 Apostas encerradas!');return;}
+  palpiteEditandoId=null;mbGol1=1;mbGol2=0;
+  document.getElementById('mb-input-nome').value='';
+  document.getElementById('mb-select-t1').value='';
+  document.getElementById('mb-select-t2').value='';
+  document.getElementById('mb-g1').textContent=1;
+  document.getElementById('mb-g2').textContent=0;
+  document.getElementById('mb-emoji1').textContent='⚽';document.getElementById('mb-tnome1').textContent='TIME 1';
+  document.getElementById('mb-emoji2').textContent='⚽';document.getElementById('mb-tnome2').textContent='TIME 2';
+  document.getElementById('mb-aviso-esg').style.display='none';
+  document.getElementById('mb-preview-box').style.display='none';
+  document.getElementById('modal-bastidores').classList.add('open');
+  setTimeout(()=>document.getElementById('mb-input-nome').focus(),200);
+}
+function onChangeTime1(){const v=document.getElementById('mb-select-t1').value,t=getTime(v);document.getElementById('mb-emoji1').textContent=v?t.emoji:'⚽';document.getElementById('mb-tnome1').textContent=v?t.nome.toUpperCase():'TIME 1';mbCheckEsgotado();atualizarPreview();}
+function onChangeTime2(){const v=document.getElementById('mb-select-t2').value,t=getTime(v);document.getElementById('mb-emoji2').textContent=v?t.emoji:'⚽';document.getElementById('mb-tnome2').textContent=v?t.nome.toUpperCase():'TIME 2';mbCheckEsgotado();atualizarPreview();}
+function mbAjustar(id,d){if(id==='mb-g1'){mbGol1=Math.max(0,Math.min(20,mbGol1+d));document.getElementById('mb-g1').textContent=mbGol1;}else{mbGol2=Math.max(0,Math.min(20,mbGol2+d));document.getElementById('mb-g2').textContent=mbGol2;}mbCheckEsgotado();atualizarPreview();}
+function chaveUnica(t1,pl,t2){return t1+'|'+pl+'|'+t2;}
+function mbCheckEsgotado(){
+  const t1=document.getElementById('mb-select-t1').value,t2=document.getElementById('mb-select-t2').value;
+  if(!t1||!t2){document.getElementById('mb-aviso-esg').style.display='none';return;}
+  const ch=chaveUnica(t1,mbGol1+'x'+mbGol2,t2);
+  const qtd=palpites.filter(p=>p.chave===ch&&(!palpiteEditandoId||p.id!==palpiteEditandoId)).length;
+  document.getElementById('mb-aviso-esg').style.display=qtd>=2?'block':'none';
+}
+function atualizarPreview(){
+  const nome=document.getElementById('mb-input-nome').value.trim();
+  const t1=document.getElementById('mb-select-t1').value,t2=document.getElementById('mb-select-t2').value;
+  const box=document.getElementById('mb-preview-box');
+  if(!nome||!t1||!t2){box.style.display='none';return;}
+  box.style.display='block';
+  document.getElementById('mb-preview-nome').textContent=nome;
+  document.getElementById('mb-preview-placar').textContent=`${getTime(t1).emoji} ${mbGol1} × ${mbGol2} ${getTime(t2).emoji} ${t2}`;
+}
+
+function confirmarBastidores(){
+  if(verificarEncerramento()){toast('🚫 Apostas encerradas!');return;}
+  const nome=document.getElementById('mb-input-nome').value.trim();
+  const t1=document.getElementById('mb-select-t1').value,t2=document.getElementById('mb-select-t2').value;
+  if(!nome){toast('⚠️ Digite seu nome!');return;}
+  if(!t1){toast('⚠️ Selecione o Time 1!');return;}
+  if(!t2){toast('⚠️ Selecione o Time 2!');return;}
+  if(t1===t2){toast('⚠️ Os dois times não podem ser iguais!');return;}
+  const placar=mbGol1+'x'+mbGol2,chave=chaveUnica(t1,placar,t2);
+  const qtd=palpites.filter(p=>p.chave===chave&&(!palpiteEditandoId||p.id!==palpiteEditandoId)).length;
+  if(qtd>=2){toast('🔴 Placar esgotado! Escolha outro.');return;}
+  const i1=getTime(t1),i2=getTime(t2);
+  if(palpiteEditandoId){
+    const p=palpites.find(x=>x.id===palpiteEditandoId);
+    if(p){p.nomeCompleto=nome;p.nomeDisplay=nome;p.time1=t1;p.time2=t2;p.placar=placar;p.emoji1=i1.emoji;p.emoji2=i2.emoji;p.sigla1=i1.sigla;p.sigla2=i2.sigla;p.chave=chave;}
+    save_and_render();renderAdminLista();fecharModal('modal-bastidores');toast('✏️ Palpite atualizado!');return;
+  }
+  const novoId=Date.now();
+  palpites.push({id:novoId,nomeCompleto:nome,nomeDisplay:nome,time1:t1,time2:t2,placar,emoji1:i1.emoji,emoji2:i2.emoji,sigla1:i1.sigla,sigla2:i2.sigla,chave,status:'Pendente'});
+  salvarMeuId(novoId);
+  save_and_render();
+  restaurarFormDisplay(palpites[palpites.length-1]);
+  atualizarCabecalho();
+  fecharModal('modal-bastidores');
+  setTimeout(()=>document.getElementById('popup-pix').classList.add('open'),220);
+}
+
+function restaurarFormDisplay(p){
+  if(!p)return;
+  document.getElementById('btn-nome-texto').textContent=p.nomeDisplay;
+  document.getElementById('btn-abrir-bastidores').classList.add('preenchido');
+  document.getElementById('hint-clicar').textContent='editar';
+  const g=p.placar.split('x');
+  document.getElementById('pd-emoji1').textContent=p.emoji1;document.getElementById('pd-nome1').textContent=p.time1.toUpperCase();
+  document.getElementById('pd-emoji2').textContent=p.emoji2;document.getElementById('pd-nome2').textContent=p.time2.toUpperCase();
+  document.getElementById('pd-g1').textContent=g[0];document.getElementById('pd-g2').textContent=g[1];
+  document.getElementById('placar-display-box').style.display='flex';
+  document.getElementById('btn-enviar-final').style.opacity='1';
+  document.getElementById('btn-enviar-final').style.pointerEvents='auto';
+}
+
+function atualizarCabecalho(){
+  if(!palpites.length)return;
+  const cont={};
+  palpites.forEach(p=>{const k=p.time1+'|'+p.time2;cont[k]=(cont[k]||0)+1;});
+  const top=Object.entries(cont).sort((a,b)=>b[1]-a[1])[0][0].split('|');
+  const t1=getTime(top[0]),t2=getTime(top[1]);
+  document.getElementById('cab-emoji1').textContent=t1.emoji;document.getElementById('cab-sigla1').textContent=t1.sigla;
+  document.getElementById('cab-nome1').textContent=t1.nome;document.getElementById('cab-nome1').classList.remove('livre');
+  document.getElementById('cab-emoji2').textContent=t2.emoji;document.getElementById('cab-sigla2').textContent=t2.sigla;
+  document.getElementById('cab-nome2').textContent=t2.nome;document.getElementById('cab-nome2').classList.remove('livre');
+}
+function abreFechaPix(){document.getElementById('popup-pix').classList.add('open');}
+
+// ── RENDER PÚBLICO ── lista todos os apostadores publicamente ──
+function renderPublico(){
+  const vazia=document.getElementById('lista-vazia');
+  const listaSection=document.getElementById('lista-publica-section');
+  const listaCards=document.getElementById('lista-publica-cards');
+  const avisoPago=document.getElementById('aviso-pago-banner');
+
+  if(!palpites.length){
+    vazia.style.display='block';
+    listaSection.style.display='none';
+    avisoPago.classList.remove('show');
+    renderAdminLista();return;
+  }
+
+  vazia.style.display='none';
+  listaSection.style.display='block';
+  atualizarCabecalho();
+
+  // Contagem
+  const total=palpites.length;
+  document.getElementById('lista-pub-count').textContent=total+' '+(total===1?'aposta':'apostas');
+
+  // Monta os cards — TODOS aparecem, o do usuário atual fica destacado
+  const contCh={};
+  palpites.forEach(x=>contCh[x.chave]=(contCh[x.chave]||0)+1);
+
+  listaCards.innerHTML=palpites.map((p,i)=>{
+    const g=p.placar.split('x');
+    const placarFmt=`${p.emoji1} ${g[0]} × ${g[1]} ${p.emoji2} ${p.time2}`;
+    const esg=contCh[p.chave]>=2;
+    const euTag=p.id===meuPalpiteId;
+    const inicial=p.nomeDisplay.trim().charAt(0).toUpperCase();
+    return `
+    <div class="apostador-card ${euTag?'meu':''}">
+      <span class="ac-num ${i<3?'top':''}">#${i+1}</span>
+      <div class="ac-avatar">${inicial}</div>
+      <div class="ac-info">
+        <span class="ac-nome">${p.nomeDisplay}</span>
+        <span class="ac-placar">${placarFmt}</span>
+      </div>
+      ${euTag?'<span class="ac-eu-tag">👤 Você</span>':''}
+      ${esg?'<span class="esgotado-tag">🔴 2/2</span>':''}
+      <span class="ac-status ${p.status==='Pago'?'pago':'pendente'}">
+        ${p.status==='Pago'?'✅ Pago':'⏳ Pendente'}
+      </span>
+    </div>`;
+  }).join('');
+
+  // Banner pago para o usuário desta sessão
+  if(meuPalpiteId){
+    const p=palpites.find(x=>x.id===meuPalpiteId);
+    if(p){
+      if(_statusAnterior==='Pendente'&&p.status==='Pago'){avisoPago.classList.add('show');toast('🎉 Pagamento confirmado!');}
+      if(p.status==='Pago')avisoPago.classList.add('show');
+      else avisoPago.classList.remove('show');
+      _statusAnterior=p.status;
+    }else avisoPago.classList.remove('show');
+  }else avisoPago.classList.remove('show');
+
+  renderAdminLista();
+}
+
+// ── ADMIN LISTA ──
+function renderAdminLista(){
+  const el=document.getElementById('admin-lista-pag');if(!el)return;
+  if(!palpites.length){el.innerHTML='<div style="color:rgba(255,255,255,0.28);font-size:0.82rem;padding:4px 0">Sem palpites ainda.</div>';return;}
+  el.innerHTML=palpites.map((p,i)=>{
+    const g=p.placar.split('x');
+    const ot1=TIMES.map(t=>`<option value="${t.nome}"${t.nome===p.time1?' selected':''}>${t.emoji} ${t.nome}</option>`).join('');
+    const ot2=TIMES.map(t=>`<option value="${t.nome}"${t.nome===p.time2?' selected':''}>${t.emoji} ${t.nome}</option>`).join('');
+    return `
+    <div class="admin-palpite-row" id="apr-${p.id}">
+      <div class="admin-palpite-topo">
+        <div style="flex:1;min-width:80px">
+          <div class="apn-display">#${i+1} ${p.nomeDisplay}</div>
+          <div class="apn-full">📋 ${p.nomeCompleto}</div>
+        </div>
+        <span class="app-placar">${p.time1} ${g[0]}×${g[1]} ${p.time2}</span>
+        <button class="btn-toggle-pago ${p.status==='Pago'?'pago':'pendente'}" onclick="togglePago(${p.id})">${p.status==='Pago'?'✅ Pago':'⏳ Pendente'}</button>
+        <button class="btn-aef-editar" onclick="abrirEdicaoAdm(${p.id})">✏️</button>
+      </div>
+      <div class="admin-edit-form" id="aef-${p.id}">
+        <div class="aef-row"><div class="aef-field" style="flex:2"><label>Nome</label><input class="aef-input" id="aef-nome-${p.id}" value="${p.nomeCompleto}"></div></div>
+        <div class="aef-row">
+          <div class="aef-field"><label>Time 1</label><select class="aef-select" id="aef-t1-${p.id}">${ot1}</select></div>
+          <div class="aef-field"><label>Time 2</label><select class="aef-select" id="aef-t2-${p.id}">${ot2}</select></div>
+        </div>
+        <div class="aef-row">
+          <div class="aef-field"><label>Gols T1</label><input type="number" class="aef-input" id="aef-g1-${p.id}" value="${g[0]}" min="0" max="20" style="text-align:center"></div>
+          <div class="aef-field"><label>Gols T2</label><input type="number" class="aef-input" id="aef-g2-${p.id}" value="${g[1]}" min="0" max="20" style="text-align:center"></div>
+        </div>
+        <div class="aef-btns">
+          <button class="btn-aef-salvar" onclick="salvarEdicaoAdm(${p.id})">💾 Salvar</button>
+          <button class="btn-aef-remover" onclick="removerPalpite(${p.id})">🗑️ Remover</button>
+          <button class="btn-aef-cancelar" onclick="fecharEdicaoAdm(${p.id})">✕ Cancelar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function abrirEdicaoAdm(id){palpites.forEach(p=>{if(p.id!==id){const f=document.getElementById('aef-'+p.id);if(f)f.classList.remove('open');}});const f=document.getElementById('aef-'+id);if(f)f.classList.toggle('open');}
+function fecharEdicaoAdm(id){const f=document.getElementById('aef-'+id);if(f)f.classList.remove('open');}
+function salvarEdicaoAdm(id){
+  const p=palpites.find(x=>x.id===id);if(!p)return;
+  const nome=document.getElementById('aef-nome-'+id).value.trim();
+  const t1=document.getElementById('aef-t1-'+id).value,t2=document.getElementById('aef-t2-'+id).value;
+  const g1=parseInt(document.getElementById('aef-g1-'+id).value)||0,g2=parseInt(document.getElementById('aef-g2-'+id).value)||0;
+  if(!nome){toast('⚠️ Nome não pode ser vazio!');return;}
+  if(!t1||!t2){toast('⚠️ Selecione os dois times!');return;}
+  if(t1===t2){toast('⚠️ Times iguais!');return;}
+  const placar=g1+'x'+g2,chave=chaveUnica(t1,placar,t2);
+  if(palpites.filter(x=>x.id!==id&&x.chave===chave).length>=2){toast('🔴 Placar no limite!');return;}
+  const i1=getTime(t1),i2=getTime(t2);
+  p.nomeCompleto=nome;p.nomeDisplay=nome;p.time1=t1;p.time2=t2;p.placar=placar;
+  p.emoji1=i1.emoji;p.emoji2=i2.emoji;p.sigla1=i1.sigla;p.sigla2=i2.sigla;p.chave=chave;
+  save_and_render();toast('✏️ Palpite atualizado!');
+}
+function removerPalpite(id){
+  if(!confirm('Remover este apostador?'))return;
+  if(id===meuPalpiteId)limparMeuId();
+  palpites=palpites.filter(x=>x.id!==id);
+  save_and_render();toast('🗑️ Apostador removido.');
+}
+function togglePago(id){
+  const p=palpites.find(x=>x.id===id);if(!p)return;
+  p.status=p.status==='Pago'?'Pendente':'Pago';
+  save_and_render();toast(p.status==='Pago'?'✅ Marcado como Pago!':'↩️ Voltou para Pendente');
+}
+function limparPalpites(){
+  if(!confirm('Apagar TODOS os palpites?'))return;
+  palpites=[];limparMeuId();save_and_render();
+  document.getElementById('btn-nome-texto').textContent='Toque aqui para registrar seu palpite';
+  document.getElementById('btn-abrir-bastidores').classList.remove('preenchido');
+  document.getElementById('hint-clicar').textContent='entrar';
+  document.getElementById('placar-display-box').style.display='none';
+  document.getElementById('btn-enviar-final').style.opacity='0.45';
+  document.getElementById('btn-enviar-final').style.pointerEvents='none';
+  toast('🗑️ Todos os palpites foram apagados.');
+}
+
+function abrirModalSenha(){
+  if(document.getElementById('admin-panel').classList.contains('open')){fecharAdmin();return;}
+  document.getElementById('input-senha').value='';document.getElementById('modal-erro').style.display='none';
+  document.getElementById('modal-senha').classList.add('open');
+  setTimeout(()=>document.getElementById('input-senha').focus(),150);
+}
+function confirmarSenha(){
+  if(document.getElementById('input-senha').value===SENHA_ADMIN){
+    fecharModal('modal-senha');document.getElementById('admin-panel').classList.add('open');
+    renderAdminLista();toast('🔓 Área admin liberada!');
+  }else{document.getElementById('modal-erro').style.display='block';document.getElementById('input-senha').value='';document.getElementById('input-senha').focus();}
+}
+function fecharAdmin(){document.getElementById('admin-panel').classList.remove('open');}
+function fecharModal(id){document.getElementById(id).classList.remove('open');}
+
+function copiarPix(valId,copiadoId){
+  const val=document.getElementById(valId).textContent.trim();
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(val).then(()=>{mostrarCopiado(copiadoId);toast('📋 Chave PIX copiada!');}).catch(()=>{fallbackCopy(val);mostrarCopiado(copiadoId);});}
+  else{fallbackCopy(val);mostrarCopiado(copiadoId);}
+}
+function fallbackCopy(v){const t=document.createElement('textarea');t.value=v;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(t);}
+function mostrarCopiado(id){const e=document.getElementById(id);if(!e)return;e.style.display='block';setTimeout(()=>e.style.display='none',2500);}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),3200);}
+
+load();
+</script>
+</body>
+</html>
